@@ -1,4 +1,4 @@
-import { PlanType } from "./subscription.model";
+import { PlanType } from './subscription.model';
 
 export interface UserSubscription {
   subscriptionId: number;
@@ -14,7 +14,8 @@ export interface UserSubscription {
   status: string;
   active: boolean;
 
-  aiScanLimitPerMonth: number;
+  maxAiScansPerDay: number;
+  maxHistoryViewDays: number;
   mealSuggestionLimitPerMonth: number;
   reminderLimit: number;
 

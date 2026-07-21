@@ -1,7 +1,6 @@
-import { ActivityLevel, Gender, Goal } from "./createFirstProfile.model";
+import { ActivityLevel, Gender, Goal } from './createFirstProfile.model';
 
-export type UserRole = "GUEST" | "MEMBER" | "ADMIN";
-
+export type UserRole = 'GUEST' | 'MEMBER' | 'ADMIN';
 
 export interface UserProfile {
   firstName: string;
@@ -17,6 +16,9 @@ export interface UserProfile {
   targetWeightKg: number;
   baseTargetCalorie: number;
   targetDate: string;
+  medicalConditions?: string[];
+  allergies?: string[];
+  avatarUrl?: string | null;
 }
 
 export interface UserResponse {

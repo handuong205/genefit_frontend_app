@@ -1,20 +1,25 @@
-import { SubscriptionPlan } from '@/screen/subscription/models/subscription.model';
-import { COLORS } from '@/theme/colors.theme';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { ActivityIndicator, Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { SubscriptionPlan } from '@/screen/subscription/models/subscription.model';
+import { COLORS } from '@/theme/colors.theme';
 import DetailRow from './DetailRow';
 
 const PlanDetailModal = ({
   plan,
   visible,
   purchasing,
+  purchaseBlocked,
+  purchaseBlockedMessage,
   onClose,
   onPurchase,
 }: {
   plan?: SubscriptionPlan;
   visible: boolean;
   purchasing: boolean;
+  purchaseBlocked?: boolean;
+  purchaseBlockedMessage?: string;
   onClose: () => void;
   onPurchase: () => void;
 }) => {
@@ -66,6 +71,38 @@ const PlanDetailModal = ({
                 </View>
               </View>
 
+              {plan.price > 0 ? (
+                <View className="mt-4 rounded-[28px] bg-white p-4">
+                  <View className="flex-row items-center">
+                    <View className="h-12 w-12 items-center justify-center rounded-[18px] bg-[#FBE9F3]">
+                      <MaterialCommunityIcons name="wallet-outline" size={23} color="#A64678" />
+                    </View>
+                    <View className="ml-3 flex-1">
+                      <Text className="font-beVietnamProMedium text-[10px] uppercase tracking-[1.4px] text-textSecondary">
+                        Phương thức thanh toán
+                      </Text>
+                      <Text className="mt-1 font-plusJakartaBold text-base text-text">MoMo</Text>
+                    </View>
+                    <View className="rounded-full bg-[#FBE9F3] px-3 py-1.5">
+                      <Text className="font-beVietnamProBold text-[10px] uppercase tracking-[1.2px] text-[#A64678]">
+                        Mặc định
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              ) : null}
+
+              {purchaseBlocked ? (
+                <View className="mt-4 rounded-[24px] bg-[#FFF7E8] p-4">
+                  <View className="flex-row items-start">
+                    <MaterialCommunityIcons name="lock-alert-outline" size={21} color="#9A6A24" />
+                    <Text className="ml-2 flex-1 font-beVietnamPro text-sm leading-5 text-[#8A6B3C]">
+                      {purchaseBlockedMessage}
+                    </Text>
+                  </View>
+                </View>
+              ) : null}
+
               <Text className="mb-2 mt-7 font-plusJakartaBold text-lg text-text">
                 Quyền lợi & giới hạn
               </Text>
@@ -73,7 +110,7 @@ const PlanDetailModal = ({
                 <DetailRow
                   icon="line-scan"
                   label="Quét món bằng AI"
-                  value={`${plan.aiScanLimitPerMonth} lần/tháng`}
+                  value={`${plan.maxAiScansPerDay} lần/ngày`}
                 />
                 <View className="h-[1px] bg-[#E8ECDE]" />
                 <DetailRow
@@ -101,14 +138,20 @@ const PlanDetailModal = ({
             <View className="px-5 pb-2 pt-3">
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={`Mua gói ${plan.planName}`}
-                disabled={purchasing}
+                accessibilityLabel={`${plan.price > 0 ? 'Thanh toán MoMo' : 'Mua gói'} ${plan.planName}`}
+                disabled={purchasing || purchaseBlocked}
                 onPress={onPurchase}
-                className={`flex-row items-center justify-between rounded-full py-2 pl-6 pr-2 ${purchasing ? 'bg-[#B5C69B]' : 'bg-primary'}`}
+                className={`flex-row items-center justify-between rounded-full py-2 pl-6 pr-2 ${purchasing || purchaseBlocked ? 'bg-[#B5C69B]' : 'bg-primary'}`}
                 style={({ pressed }) => ({
-                  transform: [{ scale: pressed && !purchasing ? 0.98 : 1 }],
+                  transform: [{ scale: pressed && !purchasing && !purchaseBlocked ? 0.98 : 1 }],
                 })}>
-                <Text className="font-plusJakartaBold text-base text-white">Mua gói này</Text>
+                <Text className="font-plusJakartaBold text-base text-white">
+                  {purchaseBlocked
+                    ? 'Cần hủy gói hiện tại'
+                    : plan.price > 0
+                      ? 'Thanh toán MoMo'
+                      : 'Mua gói này'}
+                </Text>
                 <View className="h-11 w-11 items-center justify-center rounded-full bg-white/20">
                   {purchasing ? (
                     <ActivityIndicator color="#FFF" />

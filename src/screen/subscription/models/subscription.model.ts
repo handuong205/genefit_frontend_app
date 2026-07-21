@@ -1,4 +1,4 @@
-export type PlanType = "FREE" | "PREMIUM" | "FAMILY" | "COACH";
+export type PlanType = 'FREE' | 'PREMIUM' | 'FAMILY' | 'COACH';
 
 export interface SubscriptionPlan {
   planId: number;
@@ -7,7 +7,8 @@ export interface SubscriptionPlan {
   description: string;
   price: number;
   durationDays: number;
-  aiScanLimitPerMonth: number;
+  maxAiScansPerDay: number;
+  maxHistoryViewDays: number;
   mealSuggestionLimitPerMonth: number;
   reminderLimit: number;
   maxMembers: number;
@@ -29,13 +30,15 @@ export interface SubscriptionPlan {
 export interface PageInfo {
   pageNum: number;
   pageSize: number;
-  totalPage: number;
-  totalItem: number;
+  totalPages: number;
+  totalItems: number;
 }
 
 export interface SubscriptionPlanResponse {
-  content: SubscriptionPlan[];
-  pageInfo: PageInfo;
+  success: boolean;
+  message?: string;
+  data: SubscriptionPlan[];
+  pagination?: PageInfo;
 }
 
 export type SubscriptionStatus = 'ACTIVE' | 'CANCELLED' | 'EXPIRED';
@@ -50,7 +53,8 @@ export interface CurrentSubscription {
   status: SubscriptionStatus;
   startDate: string;
   endDate: string;
-  aiScanLimitPerMonth: number;
+  maxAiScansPerDay: number;
+  maxHistoryViewDays: number;
   mealSuggestionLimitPerMonth: number;
   reminderLimit: number;
   familySharingEnabled: boolean;

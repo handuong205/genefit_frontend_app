@@ -109,7 +109,7 @@ const ScanScreen = () => {
 
   const pickImage = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: 'images',
       quality: 1,
       allowsEditing: true,
     });
@@ -133,7 +133,6 @@ const ScanScreen = () => {
         name: `scan_${Date.now()}.jpg`,
         type: 'image/jpeg',
       });
-      
 
       setAIResponse(res);
     } catch (error) {
