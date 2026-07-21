@@ -9,12 +9,18 @@ import { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { COLORS } from '@/theme/colors.theme';
+import { cancelReminderNotification } from '@/utils/notiReminder.util';
 
 import { MealTime, Reminder } from '../../screen/reminder/models/getReminderResponse.model';
 import { createReminderService } from '../../screen/reminder/services/createReminder.service';
 import { deleteReminderService } from '../../screen/reminder/services/deleteReminder.service';
 import { updateReminder } from '../../screen/reminder/services/updateReminder.service';
-import { formatReminderTime, HOURS, MEAL_OPTIONS, MINUTES } from '../../constants/reminder.constants';
+import {
+  formatReminderTime,
+  HOURS,
+  MEAL_OPTIONS,
+  MINUTES,
+} from '../../constants/reminder.constants';
 import TimeWheel, { TIME_WHEEL_ITEM_HEIGHT } from './TimeWheel';
 
 export type ReminderFormSheetHandle = {
@@ -98,6 +104,12 @@ const ReminderFormSheet = forwardRef<ReminderFormSheetHandle, ReminderFormSheetP
             setIsSaving(true);
             try {
               await deleteReminderService(reminderId);
+              await cancelReminderNotification(reminderId).catch((error) => {
+                console.warn(
+                  'KhÃ´ng thá»ƒ há»§y thÃ´ng bÃ¡o nháº¯c nhá»Ÿ trÃªn thiáº¿t bá»‹:',
+                  error
+                );
+              });
               onDeleted(reminderId);
               sheetRef.current?.dismiss();
             } catch {
@@ -126,7 +138,10 @@ const ReminderFormSheet = forwardRef<ReminderFormSheetHandle, ReminderFormSheetP
         <BottomSheetView style={{ flex: 1, paddingBottom: Math.max(bottomInset, 16) }}>
           <View className="flex-1 px-5">
             <View className="min-h-12 flex-row items-center justify-between">
-              <Pressable disabled={isSaving} onPress={() => sheetRef.current?.dismiss()} hitSlop={8}>
+              <Pressable
+                disabled={isSaving}
+                onPress={() => sheetRef.current?.dismiss()}
+                hitSlop={8}>
                 <Text className="font-beVietnamProMedium text-base text-textSecondary">Hủy</Text>
               </Pressable>
               <Text className="font-beVietnamProBold text-[17px] text-text">
@@ -150,25 +165,29 @@ const ReminderFormSheet = forwardRef<ReminderFormSheetHandle, ReminderFormSheetP
                 style={{ top: TIME_WHEEL_ITEM_HEIGHT * 2 }}
               />
               <View className="pb-2">
-                <TimeWheel key={`hour-${pickerSession}`} data={HOURS} value={hour} onChange={setHour} />
+                <TimeWheel
+                  key={`hour-${pickerSession}`}
+                  data={HOURS}
+                  value={hour}
+                  onChange={setHour}
+                />
               </View>
               <View className="pb-5">
                 <Text
-                className="h-12 w-6 text-center font-plusJakartaSans text-3xl text-text"
-                style={{ lineHeight: TIME_WHEEL_ITEM_HEIGHT }}>
-                :
-              </Text>
+                  className="h-12 w-6 text-center font-plusJakartaSans text-3xl text-text"
+                  style={{ lineHeight: TIME_WHEEL_ITEM_HEIGHT }}>
+                  :
+                </Text>
               </View>
-              
+
               <View className="pb-2">
                 <TimeWheel
-                key={`minute-${pickerSession}`}
-                data={MINUTES}
-                value={minute}
-                onChange={setMinute}
-              />
+                  key={`minute-${pickerSession}`}
+                  data={MINUTES}
+                  value={minute}
+                  onChange={setMinute}
+                />
               </View>
-              
             </View>
 
             <Text className="mb-2 font-beVietnamProBold text-[10px] tracking-[1.3px] text-textSecondary">
@@ -211,14 +230,13 @@ const ReminderFormSheet = forwardRef<ReminderFormSheetHandle, ReminderFormSheetP
               </View>
               <View className="">
                 <Switch
-                value={enabled}
-                onValueChange={setEnabled}
-                trackColor={{ false: '#C7CCBD', true: '#A9C77C' }}
-                thumbColor={enabled ? COLORS.primary : '#F6F6F2'}
-                ios_backgroundColor="#C7CCBD"
-              />
+                  value={enabled}
+                  onValueChange={setEnabled}
+                  trackColor={{ false: '#C7CCBD', true: '#A9C77C' }}
+                  thumbColor={enabled ? COLORS.primary : '#F6F6F2'}
+                  ios_backgroundColor="#C7CCBD"
+                />
               </View>
-              
             </View>
 
             {editingReminder ? (
@@ -226,7 +244,11 @@ const ReminderFormSheet = forwardRef<ReminderFormSheetHandle, ReminderFormSheetP
                 disabled={isSaving}
                 onPress={handleDelete}
                 className="mt-3 h-12 flex-row items-center justify-center gap-2 rounded-2xl bg-[#FDEDEC] active:opacity-80">
-                <MaterialCommunityIcons name="trash-can-outline" size={20} color={COLORS.tertiary} />
+                <MaterialCommunityIcons
+                  name="trash-can-outline"
+                  size={20}
+                  color={COLORS.tertiary}
+                />
                 <Text className="font-beVietnamProBold text-sm text-tertiary">Xóa nhắc nhở</Text>
               </Pressable>
             ) : null}

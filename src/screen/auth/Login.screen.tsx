@@ -89,24 +89,24 @@ const LoginScreen = () => {
   const [errorMessage, setErrorMessage] = useState<string>();
 
   const [request, response, promptAsync] = Google.useAuthRequest({
-  webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
-  iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
-  scopes: ['openid', 'profile', 'email'],
-});
+    webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
+    iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
+    scopes: ['openid', 'profile', 'email'],
+  });
 
-useEffect(() => {
-  if (response?.type !== 'success') {
-    return;
-  }
+  useEffect(() => {
+    if (response?.type !== 'success') {
+      return;
+    }
 
-  const idToken = response.authentication?.idToken;
+    const idToken = response.authentication?.idToken;
 
-  if (!idToken) {
-    return;
-  }
+    if (!idToken) {
+      return;
+    }
 
-  GoogleLoginService(idToken);
-}, [response]);
+    GoogleLoginService(idToken);
+  }, [response]);
 
   const handleLogin = async () => {
     if (!userName.trim() || !password) {
@@ -144,9 +144,7 @@ useEffect(() => {
               <View className="h-16 w-16 items-center justify-center rounded-[24px] bg-primary">
                 <Text className="font-plusJakartaBold text-3xl text-surface">G</Text>
               </View>
-              <Text className="mt-6 font-plusJakartaBold text-[36px]  text-text">
-                Đăng nhập
-              </Text>
+              <Text className="mt-6 font-plusJakartaBold text-[36px]  text-text">Đăng nhập</Text>
               <Text className="mt-3 max-w-[320px] font-beVietnamPro text-base leading-6 text-textSecondary">
                 Theo dõi bữa ăn, năng lượng và thói quen sức khỏe của bạn trong GeneFit.
               </Text>
@@ -196,7 +194,11 @@ useEffect(() => {
                 </View>
               ) : null}
 
-              <Pressable className="mt-4 self-end">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Quên mật khẩu"
+                onPress={() => navigation.navigate('ForgotPassword')}
+                className="mt-4 self-end">
                 <Text className="font-beVietnamProMedium text-primary">Quên mật khẩu?</Text>
               </Pressable>
 
@@ -230,10 +232,10 @@ useEffect(() => {
               <View className="h-[1px] flex-1 bg-primary/25" />
             </View>
 
-            <Pressable className="h-14 flex-row items-center justify-center gap-2 rounded-[24px] border border-[#DDE8C9] bg-white active:opacity-75"
+            <Pressable
+              className="h-14 flex-row items-center justify-center gap-2 rounded-[24px] border border-[#DDE8C9] bg-white active:opacity-75"
               disabled={!request}
-              onPress={() => promptAsync()}
-            >
+              onPress={() => promptAsync()}>
               <MaterialCommunityIcons name="google" size={23} color="#2E3228" />
               <Text className="font-beVietnamProBold text-base text-text">Google</Text>
             </Pressable>
@@ -242,7 +244,9 @@ useEffect(() => {
               onPress={() => navigation.navigate('GuestLogin')}
               className="mt-3 h-14 flex-row items-center justify-center gap-2 rounded-[24px] bg-[#DDE6C8] active:opacity-75">
               <MaterialCommunityIcons name="leaf" size={21} color={COLORS.primary} />
-              <Text className="font-beVietnamProBold text-base text-text">Dùng thử không cần tài khoản</Text>
+              <Text className="font-beVietnamProBold text-base text-text">
+                Dùng thử không cần tài khoản
+              </Text>
             </Pressable>
 
             <View className="mt-7 flex-row items-center justify-center gap-1">

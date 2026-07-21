@@ -9,6 +9,10 @@ const REMINDER_CHANNEL_ID = 'meal-reminders';
 
 const getNotificationIdentifier = (reminderId: number) => `meal_reminder_${reminderId}`;
 
+export const cancelReminderNotification = async (reminderId: number) => {
+  await Notifications.cancelScheduledNotificationAsync(getNotificationIdentifier(reminderId));
+};
+
 const ensureNotificationPermission = async () => {
   const currentPermission = await Notifications.getPermissionsAsync();
   if (currentPermission.status === 'granted') return;
@@ -88,19 +92,15 @@ export const syncReminderNotifications = async (reminders: Reminder[]) => {
     reminders.map((reminder) =>
       reminder.enabled
         ? scheduleReminderNotification(reminder)
-        : Notifications.cancelScheduledNotificationAsync(
-            getNotificationIdentifier(reminder.reminderId)
-          )
+        : cancelReminderNotification(reminder.reminderId)
     )
   );
 };
 
 export const handleToggleReminder = async (reminder: Reminder, nextEnabled: boolean) => {
-  const identifier = getNotificationIdentifier(reminder.reminderId);
-
   if (!nextEnabled) {
     await setEnableReminderService(reminder.reminderId, false);
-    await Notifications.cancelScheduledNotificationAsync(identifier);
+    await cancelReminderNotification(reminder.reminderId);
     return;
   }
 

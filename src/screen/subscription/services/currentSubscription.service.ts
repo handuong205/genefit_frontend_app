@@ -4,30 +4,47 @@ import type {
   CurrentSubscriptionSummary,
   SubscriptionPlan,
 } from '../models/subscription.model';
+import type { SubscribePlanResult } from './subscribePlan.service';
 
 interface ApiDataResponse<T> {
   data: T;
 }
 
-export const getCurrentSubscriptionSummaryService = async (): Promise<CurrentSubscriptionSummary> => {
-  const historyResponse = await axiosClient.get<ApiDataResponse<CurrentSubscriptionSummary[]>>(
-    '/api/users/my-history'
-  );
-  const latest = historyResponse.data.data?.[0];
-  if (!latest) throw new Error('Bạn chưa có gói đăng ký.');
-  return latest;
-};
+export interface CancelSubscriptionResult {
+  subscriptionId: number;
+  subscriptionStatus: string;
+  startDate: string;
+  endDate: string;
+  cancelledAt: string;
+  usedDays: number;
+  refundEligible: boolean;
+  refundStatus: string;
+  refundPercent: number;
+  refundAmount: number;
+  refundMessage: string;
+}
+
+export const getCurrentSubscriptionSummaryService =
+  async (): Promise<CurrentSubscriptionSummary> => {
+    const historyResponse = await axiosClient.get<ApiDataResponse<CurrentSubscriptionSummary[]>>(
+      '/api/subscriptions/history'
+    );
+    const latest = historyResponse.data.data?.[0];
+    if (!latest) throw new Error('Bạn chưa có gói đăng ký.');
+    return latest;
+  };
 
 export const getCurrentSubscriptionDetailService = async (
   summary: CurrentSubscriptionSummary
 ): Promise<CurrentSubscription> => {
   if (summary.status === 'ACTIVE') {
-    const response = await axiosClient.get<CurrentSubscription>('/api/users/my-plan');
-    return response.data;
+    const response =
+      await axiosClient.get<ApiDataResponse<CurrentSubscription>>('/api/subscriptions/me');
+    return response.data.data;
   }
 
   const response = await axiosClient.get<ApiDataResponse<SubscriptionPlan>>(
-    `/api/subscription-plans/${summary.planId}`
+    `/api/subscriptions/plans/${summary.planId}`
   );
   const plan = response.data.data;
 
@@ -35,7 +52,8 @@ export const getCurrentSubscriptionDetailService = async (
     ...summary,
     description: plan.description,
     active: plan.active,
-    aiScanLimitPerMonth: plan.aiScanLimitPerMonth,
+    maxAiScansPerDay: plan.maxAiScansPerDay,
+    maxHistoryViewDays: plan.maxHistoryViewDays,
     mealSuggestionLimitPerMonth: plan.mealSuggestionLimitPerMonth,
     reminderLimit: plan.reminderLimit,
     familySharingEnabled: plan.familySharingEnabled,
@@ -51,7 +69,16 @@ export const getCurrentSubscriptionDetailService = async (
   };
 };
 
-export const cancelCurrentSubscriptionService = async () => {
-  const response = await axiosClient.patch('/api/users/cancel-my-subscription');
-  return response.data;
+export const cancelCurrentSubscriptionService = async (): Promise<CancelSubscriptionResult> => {
+  const response = await axiosClient.post<ApiDataResponse<CancelSubscriptionResult>>(
+    '/api/subscriptions/cancel'
+  );
+  return response.data.data;
+};
+
+export const renewCurrentSubscriptionService = async (): Promise<SubscribePlanResult> => {
+  const response = await axiosClient.post<ApiDataResponse<SubscribePlanResult>>(
+    '/api/subscriptions/renew'
+  );
+  return response.data.data;
 };

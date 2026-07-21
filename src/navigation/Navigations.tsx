@@ -14,6 +14,8 @@ import FirstProfileScreen from '@/screen/profile/FirstProfile.screen';
 import GuestLoginScreen from '@/screen/auth/GuestLogin.screen';
 import UpgradeGuestScreen from '@/screen/auth/UpgradeGuest.screen';
 import SubcriptionScreen from '@/screen/subscription/Subcription.screen';
+import ForgotPasswordScreen from '@/screen/auth/ForgotPassword.screen';
+import ChangePasswordScreen from '@/screen/auth/ChangePassword.screen';
 // import HomeScreen from '@/screen/home/Home.screen';
 
 export type RootStackParamList = {
@@ -28,6 +30,8 @@ export type RootStackParamList = {
   FirstProfile: undefined;
   GuestLogin: undefined;
   UpgradeGuest: undefined;
+  ForgotPassword: undefined;
+  ChangePassword: undefined;
   Subcription: undefined;
 };
 
@@ -61,37 +65,53 @@ const Navigations = () => {
             />
           ) : (
             <>
-          <Stack.Screen
-            name="MainTabs"
-            component={BottomTabs}
-            initialParams={{ scrollY }}
-            options={({ route }) => {
-              const routeName = getFocusedRouteNameFromRoute(route) ?? 'home';
+              <Stack.Screen
+                name="MainTabs"
+                component={BottomTabs}
+                initialParams={{ scrollY }}
+                options={({ route }) => {
+                  const routeName = getFocusedRouteNameFromRoute(route) ?? 'home';
 
-              return {
-                headerTransparent: true,
-                // Ẩn header ở profile
-                header:
-                  routeName === 'profile' || routeName === 'home' || routeName === 'plan' || routeName === 'progress'
-                    ? () => null
-                    : () => <Header />,
-              };
-            }}
-          />
+                  return {
+                    headerTransparent: true,
+                    // Ẩn header ở profile
+                    header:
+                      routeName === 'profile' ||
+                      routeName === 'home' ||
+                      routeName === 'plan' ||
+                      routeName === 'progress'
+                        ? () => null
+                        : () => <Header />,
+                  };
+                }}
+              />
 
-          <Stack.Screen name="Scan" component={ScanScreen} options={{ headerShown: false }} />
-          <Stack.Screen
-            name="AIChatScreen"
-            component={AIChatBoxScreen}
-            options={{ headerShown: false, animation: 'slide_from_right' }}
-          />
-          <Stack.Screen
-            name="Reminder"
-            component={ReminderScreen}
-            options={{ headerShown: false }}
-          />
-          <Stack.Screen name="UpgradeGuest" component={UpgradeGuestScreen} options={{ headerShown: false }} />
-          <Stack.Screen name="Subcription" component={SubcriptionScreen} options={{ headerShown: false}} />
+              <Stack.Screen name="Scan" component={ScanScreen} options={{ headerShown: false }} />
+              <Stack.Screen
+                name="AIChatScreen"
+                component={AIChatBoxScreen}
+                options={{ headerShown: false, animation: 'slide_from_right' }}
+              />
+              <Stack.Screen
+                name="Reminder"
+                component={ReminderScreen}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="UpgradeGuest"
+                component={UpgradeGuestScreen}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="Subcription"
+                component={SubcriptionScreen}
+                options={{ headerShown: false }}
+              />
+              <Stack.Screen
+                name="ChangePassword"
+                component={ChangePasswordScreen}
+                options={{ headerShown: false, animation: 'slide_from_right' }}
+              />
             </>
           )}
         </Stack.Group>
@@ -104,6 +124,11 @@ const Navigations = () => {
             options={{ animation: 'slide_from_right' }}
           />
           <Stack.Screen name="GuestLogin" component={GuestLoginScreen} />
+          <Stack.Screen
+            name="ForgotPassword"
+            component={ForgotPasswordScreen}
+            options={{ animation: 'slide_from_right' }}
+          />
         </Stack.Group>
       )}
     </Stack.Navigator>

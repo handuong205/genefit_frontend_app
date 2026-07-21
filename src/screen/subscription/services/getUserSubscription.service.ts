@@ -1,6 +1,12 @@
 import { axiosClient } from '@/api/axios';
+import type { CurrentSubscription } from '../models/subscription.model';
 
-export const getUserSubscriptionService = async () => {
-  const response = await axiosClient.get('/api/users/my-plan');
-  return response.data;
+interface ApiDataResponse<T> {
+  data: T;
+}
+
+export const getUserSubscriptionService = async (): Promise<CurrentSubscription> => {
+  const response =
+    await axiosClient.get<ApiDataResponse<CurrentSubscription>>('/api/subscriptions/me');
+  return response.data.data;
 };

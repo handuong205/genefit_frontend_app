@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -22,6 +22,7 @@ import { getHistoryChatService } from './services/getHistoryChat.service';
 import { postChatService } from './services/postChat.service';
 import Markdown from 'react-native-markdown-display';
 import { getMarkdownStyles } from '@/utils/markdownStyle';
+import { getProfileService } from '../profile/services/getProfile.service';
 
 type ChatBubble = {
   id: string;
@@ -73,7 +74,8 @@ const AIChatBoxScreen = () => {
 
   const [messages, setMessages] = useState<ChatBubble[]>([]);
   const [input, setInput] = useState('');
-  const [cursor, setCursor] = useState(0);
+  const [cursor, setCursor] = useState<number | null>(null);
+  const [dailyCalorieGoal, setDailyCalorieGoal] = useState(DEFAULT_DAILY_CALORIE_GOAL);
   const [hasMore, setHasMore] = useState(false);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -91,7 +93,7 @@ const AIChatBoxScreen = () => {
   );
 
   const fetchHistory = useCallback(
-    async (nextCursor: number, isLoadMore = false) => {
+    async (nextCursor?: number | null, isLoadMore = false) => {
       if (!userId) return;
 
       shouldScrollToEndRef.current = !isLoadMore;
@@ -111,7 +113,7 @@ const AIChatBoxScreen = () => {
         const nextMessages = toBubbles(payload.messages ?? []);
 
         setMessages((current) => (isLoadMore ? [...nextMessages, ...current] : nextMessages));
-        setCursor(payload.nextCursor ?? 0);
+        setCursor(payload.nextCursor ?? null);
         setHasMore(Boolean(payload.hasMore));
       } catch (error) {
         console.error('Error loading chat history:', error);
@@ -127,9 +129,38 @@ const AIChatBoxScreen = () => {
     [userId]
   );
 
-  useEffect(() => {
-    fetchHistory(0);
-  }, [fetchHistory]);
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
+
+      const loadChatContext = async () => {
+        try {
+          const profileResponse = await getProfileService();
+          const targetCalories = Math.round(
+            profileResponse.userProfile?.baseTargetCalorie ?? DEFAULT_DAILY_CALORIE_GOAL
+          );
+          if (isActive && targetCalories > 0) {
+            setDailyCalorieGoal(targetCalories);
+          }
+        } catch (error) {
+          console.warn('Could not load target calorie for AI chat:', error);
+          if (isActive) {
+            setDailyCalorieGoal(DEFAULT_DAILY_CALORIE_GOAL);
+          }
+        }
+
+        if (isActive) {
+          await fetchHistory(null);
+        }
+      };
+
+      void loadChatContext();
+
+      return () => {
+        isActive = false;
+      };
+    }, [fetchHistory])
+  );
 
   useEffect(() => {
     const animateKeyboard = (height: number, duration = 220) => {
@@ -204,7 +235,7 @@ const AIChatBoxScreen = () => {
       const response = await postChatService(userId, {
         message: messageText,
         userName,
-        dailyCalorieGoal: DEFAULT_DAILY_CALORIE_GOAL,
+        dailyCalorieGoal,
       });
       const payload = unwrapApiData<ChatResponse>(response);
 
@@ -251,10 +282,7 @@ const AIChatBoxScreen = () => {
             shadowRadius: 6,
             elevation: 1,
           }}>
-          <Markdown
-            style={getMarkdownStyles(isUser)}>
-            {item.text}
-          </Markdown>
+          <Markdown style={getMarkdownStyles(isUser)}>{item.text}</Markdown>
           {item.pending && (
             <ActivityIndicator className="mt-2 self-start" size="small" color={COLORS.primary} />
           )}
